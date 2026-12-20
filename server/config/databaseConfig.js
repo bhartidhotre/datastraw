@@ -1,8 +1,11 @@
+
 const TEST_DATABASE_NAME = "datastraw_test";
 const DEMO_DATABASE_NAME = "datastraw_demo";
+
 const RESERVED_APPLICATION_DATABASES = new Set([
     "datastraw",
-    TEST_DATABASE_NAME
+    TEST_DATABASE_NAME,
+    DEMO_DATABASE_NAME
 ]);
 
 const getMongoDatabaseName = uri => {
@@ -48,15 +51,15 @@ const validateTestMongoUri = uri => {
 
 const validateDemoMongoUri = uri => {
     if (!uri || typeof uri !== "string") {
-      throw new Error("DEMO_MONGO_URI must be configured for demo database.");
+        throw new Error("DEMO_MONGO_URI must be configured for demo database.");
     }
 
     const databaseName = getMongoDatabaseName(uri);
 
     if (databaseName !== DEMO_DATABASE_NAME) {
-      throw new Error(
-        `DEMO_MONGO_URI must target the ${DEMO_DATABASE_NAME} database.`
-      );
+        throw new Error(
+            `DEMO_MONGO_URI must target the ${DEMO_DATABASE_NAME} database.`
+        );
     }
 
     return { uri, databaseName };
@@ -66,6 +69,7 @@ const getDatabaseConfig = () => {
     const useTestDatabase =
         process.env.DATABASE_TARGET === "test" ||
         process.argv.includes("--test-db");
+
     const useDemoDatabase =
         process.env.DATABASE_TARGET === "demo";
 
@@ -85,7 +89,7 @@ const getDatabaseConfig = () => {
 
     if (RESERVED_APPLICATION_DATABASES.has(databaseName)) {
         throw new Error(
-            "MONGO_URI must not target datastraw or datastraw_test."
+            "MONGO_URI must not target reserved production, test, or demo databases."
         );
     }
 
