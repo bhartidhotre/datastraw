@@ -198,10 +198,3 @@ After that, I would improve automated testing, performance, and accessibility.
 I would also work on better backup and recovery procedures.
 
 Once the core functionality is stable, I would like to add AI-based explanations for roster conflicts. AI could help managers understand why a conflict occurred, while actual roster validation would continue to be handled by the existing deterministic logic.
-
-## Submission status
-
-- **Approach note:** [APPROACH.md](./APPROACH.md)
-- **Demo video:** not recorded or linked.
-- **Public deployment URL:** not available.
-- **Authentication:** not implemented; this is a deployment blocker.
