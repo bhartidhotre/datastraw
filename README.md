@@ -121,61 +121,83 @@ been prepared.
   protected from physical deletion. Deactivate them instead.
 - AI is not used to generate or change roster assignments.
 
-## Assessment Section 8 — responses
+## Assessment Section 8 — Design Decisions and Approach
 
-These are concise answers to the eight assessment topics, based on the current
-implementation.
-1. **How are employees, pods, brands, processes and assignments related?**
-   An employee belongs to at most one pod. A pod may reference an employee as
-   its lead. A brand owns processes. Employee assignments connect an employee
-   to a brand process and mark the employee primary or backup; one employee may
-   hold multiple process assignments.
+### 1. How are employees, pods, brands, and processes connected?
 
-2. **How is a monthly roster generated and what constraints apply?**
-   The engine visits operating dates and active processes, then considers active
-   primary/backup assignments. It excludes inactive employees, weekly offs,
-   approved leave/comp-off, closed holidays and non-operating days; it also
-   prevents assigning one employee to multiple processes on the same date.
-   Workload is balanced deterministically, and unmet minimum staffing becomes
-   an explicit gap.
+In Datastraw, an employee can belong to one pod, and a pod can have a team lead. Each brand can have multiple processes.
 
-3. **How are single-resource and multi-resource processes handled?**
-   The process stores a minimum staffing value for each operating weekday.
-   A minimum of one represents single-resource coverage; larger values require
-   multiple available employees. The same eligibility checks apply to both.
+Employees are assigned to these processes as primary or backup resources. One employee can also be assigned to multiple processes.
 
-4. **What happens when an employee is unavailable for several assigned
-   processes?**
-   The employee is excluded on unavailable dates and cannot be double-booked.
-   Each affected process is checked against its minimum staffing. Managers can
-   use an authorized available backup or another assigned employee; uncovered
-   demand remains a visible gap rather than an invalid allocation.
+This structure helps us understand which team an employee belongs to, which brand they work for, and which processes they are responsible for.
 
-5. **How are conflicts and staffing shortages handled?**
-   Revalidation marks entries `clear` or `conflict` with a reason, preserves the
-   entry, and recalculates scoped gaps. Manual reassignment and gap filling
-   validate employee status, process authorization, availability and duplicate
-   allocation before writing.
+### 2. How does the system generate a monthly roster?
 
-6. **Which actions are automated and which remain human-controlled?**
-   Generation, eligibility checks, conflict checks and gap counts are
-   deterministic. Managers configure rules, approve leave, choose a revalidation
-   scope, fill gaps and make validated manual reassignments. The system does not
-   autonomously override a conflict.
+When generating a roster, the system checks each working day and the processes that need coverage.
 
-7. **How would the system scale if the team and brand count doubled?**
-   The data model supports adding more records without changing the domain
-   relationships. Before larger production loads, generation and dashboard
-   queries should be profiled, paginated or batched, indexed against measured
-   query patterns, and moved to background jobs where needed. This scale has
-   not been load-tested.
+It considers employees assigned to those processes and checks their availability. It excludes employees who are inactive, on weekly offs, on approved leave or comp-off, or unavailable because of a holiday.
 
-8. **What would be improved with another week of development?**
-   Implement authentication and manager/employee authorization first; add
-   automated tests for process-rule and assignment changes, deployment and
-   backup runbooks, accessibility and performance checks, and a reviewed demo
-   video. AI-assisted conflict explanations could be added later as
-   read-only suggestions while deterministic validation remains authoritative.
+It also ensures that the same employee is not assigned to multiple processes on the same day.
+
+The system tries to balance the workload and checks whether each process has the required number of employees. If there aren't enough available employees, it records a staffing gap.
+
+### 3. How does the system handle single-resource and multiple-resource requirements?
+
+Not every process needs the same number of employees.
+
+Some processes need only one employee, while others may need two or more employees.
+
+In Datastraw, the minimum staffing requirement can be configured for each working day. Based on this requirement, the roster generator assigns available employees.
+
+The same generation logic handles both single-resource and multiple-resource requirements.
+
+### 4. What happens if an employee is responsible for all processes of a brand but is unavailable on a working day?
+
+The system first checks the employee's availability. If the employee is on leave or otherwise unavailable, they are not assigned for that day.
+
+It then checks whether another assigned employee or backup resource is available. If the required coverage still cannot be achieved, the system records a staffing gap.
+
+This prevents the system from showing a completed roster when the required staffing is actually missing.
+
+### 5. How does the system handle conflicting requirements or insufficient staffing?
+
+The system checks whether an employee is eligible and available before assigning them.
+
+If a conflict is found, the roster entry is marked with a conflict status and a reason. The system also identifies staffing gaps.
+
+Managers can manually reassign employees or fill gaps, but the system validates those changes before saving them.
+
+This helps identify problems instead of silently making incorrect assignments.
+
+### 6. Which tasks are automated, and which remain under manager control?
+
+I automated repetitive tasks such as roster generation, employee availability checks, conflict detection, and staffing gap calculation.
+
+However, important decisions remain under manager control.
+
+Managers can configure staffing requirements, approve leave, choose when to regenerate a roster, fill staffing gaps, and make manual changes.
+
+I followed this approach because roster generation can be automated, but managers should still have control over important workforce decisions.
+
+### 7. What would change if the number of employees and brands doubled?
+
+The current data model supports adding more employees, brands, pods, and processes without changing the basic relationships.
+
+However, if the system grows significantly, I would focus on performance improvements.
+
+I would optimize database queries, add pagination where required, review indexes, and process larger roster-generation tasks in the background.
+
+I would also perform load testing to understand how the system behaves with more data. Large-scale performance has not yet been tested.
+
+### 8. What would be improved with one additional week of development?
+
+If I had one additional week, I would first focus on authentication and role-based access so that managers and employees have different permissions.
+
+After that, I would improve automated testing, performance, and accessibility.
+
+I would also work on better backup and recovery procedures.
+
+Once the core functionality is stable, I would like to add AI-based explanations for roster conflicts. AI could help managers understand why a conflict occurred, while actual roster validation would continue to be handled by the existing deterministic logic.
 
 ## Submission status
 
